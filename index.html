@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether Tuner | Professional Guitar Tuner</title>
+    <!-- Google Fonts for professional typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Design System & Variables */
+        :root {
+            --bg-color: #060913;
+            --bg-glow: radial-gradient(circle at center, #0f172a 0%, #030712 100%);
+            --card-bg: rgba(15, 23, 42, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            
+            /* Neon color scheme */
+            --primary: #00f2fe;        /* Cyber cyan */
+            --primary-glow: rgba(0, 242, 254, 0.3);
+            --secondary: #4facfe;      /* Deep ocean blue */
+            --success: #39ff14;        /* Neon green */
+            --success-glow: rgba(57, 255, 20, 0.4);
+            --warning: #ffb700;        /* Amber warning */
+            --danger: #ff0055;         /* Ruby danger */
+            --danger-glow: rgba(255, 0, 85, 0.35);
+            
+            /* Text colors */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dark: #475569;
+            
+            /* Fonts */
+            --font-display: 'Orbitron', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            
+            --transition-speed: 0.3s;
+        }
+
+        /* Reset & Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-color);
+            background-image: var(--bg-glow);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+        }
+
+        /* Startup / Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #0b132b 0%, #020617 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+        #splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .splash-logo {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin-bottom: 2rem;
+        }
+
+        .logo-ring {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top: 4px solid var(--primary);
+            border-bottom: 4px solid var(--secondary);
+            animation: spin 3s linear infinite;
+            filter: drop-shadow(0 0 15px var(--primary-glow));
+        }
+
+        .logo-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(0, 242, 254, 0.5));
+        }
+
+        .splash-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            letter-spacing: 0.5rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            text-align: center;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .splash-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+            letter-spacing: 0.1rem;
+            text-align: center;
+        }
+
+        .btn-enter {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bg-color);
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 0 25px var(--primary-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            letter-spacing: 0.15rem;
+        }
+
+        .btn-enter:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px var(--primary);
+        }
+
+        .btn-enter:active {
+            transform: scale(0.98);
+        }
+
+        /* App Wrapper */
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .app-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .brand h1 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glassmorphism Controls Panel */
+        .controls-panel {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-action {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            padding: 0.65rem 1.25rem;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all var(--transition-speed);
+            letter-spacing: 1px;
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-action.active-mic {
+            background: linear-gradient(135deg, var(--danger), #ff00a0);
+            border: none;
+            box-shadow: 0 0 15px var(--danger-glow);
+        }
+
+        .btn-action.active-mic:hover {
+            box-shadow: 0 0 25px var(--danger);
+        }
+
+        /* Toggle Button Container */
+        .toggle-container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 30px;
+            padding: 2px;
+            position: relative;
+        }
+
+        .toggle-btn {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.5rem 1.25rem;
+            border-radius: 30px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            z-index: 2;
+            letter-spacing: 1px;
+        }
+
+        .toggle-btn.active {
+            color: var(--bg-color);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: calc(50% - 2px);
+            height: calc(100% - 4px);
+            border-radius: 30px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            box-shadow: 0 2px 8px var(--primary-glow);
+        }
+
+        .toggle-container.manual-active .toggle-slider {
+            transform: translateX(100%);
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 1.5rem;
+            flex-grow: 1;
+            align-content: stretch;
+        }
+
+        /* Glassmorphic Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: var(--card-glow);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Card Header */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title-icon {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        /* Tuner Dial Card */
+        .tuner-card {
+            justify-content: flex-start;
+            gap: 1.5rem;
+        }
+
+        /* Large SVG Gauge */
+        .gauge-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 1rem 0;
+        }
+
+        #gauge-svg {
+            width: 85%;
+            max-width: 420px;
+            height: auto;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Dynamic Center Display in Gauge */
+        .tuner-center-info {
+            position: absolute;
+            bottom: 12%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .note-display-wrapper {
+            position: relative;
+            margin-bottom: 0.25rem;
+        }
+
+        .note-letter {
+            font-family: var(--font-display);
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(to bottom, #ffffff 60%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
+        }
+
+        .note-octave {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            position: absolute;
+            bottom: 0.8rem;
+            right: -1.2rem;
+        }
+
+        .frequency-display {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .deviation-cents {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all var(--transition-speed);
+        }
+
+        .deviation-cents.in-tune {
+            color: var(--success);
+            background: rgba(57, 255, 20, 0.06);
+            border-color: rgba(57, 255, 20, 0.15);
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.1);
+        }
+
+        .deviation-cents.flat {
+            color: var(--primary);
+            background: rgba(0, 242, 254, 0.05);
+            border-color: rgba(0, 242, 254, 0.15);
+        }
+
+        .deviation-cents.sharp {
+            color: var(--warning);
+            background: rgba(255, 183, 0, 0.05);
+            border-color: rgba(255, 183, 0, 0.15);
+        }
+
+        /* Tuning Instruction text */
+        .instruction-banner {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            height: 1.5rem;
+            transition: color var(--transition-speed);
+        }
+
+        /* Headstock & Guitar String Card */
+        .guitar-card {
+            justify-content: flex-start;
+            gap: 1rem;
+        }
+
+        .headstock-wrapper {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #headstock-svg {
+            max-height: 380px;
+            width: auto;
+            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
+        }
+
+        /* Interactive Pegs and String Styling */
+        .peg-group {
+            cursor: pointer;
+            transition: opacity var(--transition-speed);
+        }
+
+        .peg-group:hover .peg-knob {
+            fill: #78716c;
+            filter: drop-shadow(0 0 8px var(--primary-glow));
+        }
+
+        .peg-label {
+            font-family: var(--font-display);
+            font-weight: bold;
+            font-size: 13px;
+            fill: var(--text-muted);
+            transition: fill var(--transition-speed);
+        }
+
+        .peg-group:hover .peg-label {
+            fill: #ffffff;
+        }
+
+        /* Active highlight styling */
+        .peg-group.active .peg-knob {
+            fill: var(--primary);
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+        
+        .peg-group.active .peg-label {
+            fill: #ffffff;
+            font-weight: 900;
+        }
+
+        /* String lines in SVG */
+        .guitar-string-line {
+            stroke: #475569;
+            stroke-width: 1.5;
+            transition: stroke var(--transition-speed), stroke-width var(--transition-speed);
+        }
+
+        .guitar-string-line.active {
+            stroke: var(--primary);
+            stroke-width: 2.5;
+            filter: drop-shadow(0 0 5px var(--primary-glow));
+        }
+
+        .guitar-string-line.tuned {
+            stroke: var(--success);
+            stroke-width: 2.8;
+            filter: drop-shadow(0 0 8px var(--success-glow));
+        }
+
+        /* Quick-Select String Button Grid */
+        .string-buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-string {
+            font-family: var(--font-display);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            padding: 0.65rem 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .btn-string span {
+            font-size: 0.6rem;
+            opacity: 0.6;
+        }
+
+        .btn-string:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .btn-string.active {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(79, 172, 254, 0.15));
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.15);
+        }
+
+        .btn-string.active.tuned {
+            background: linear-gradient(135deg, rgba(57, 255, 20, 0.15), rgba(57, 255, 20, 0.05));
+            border-color: var(--success);
+            color: var(--success);
+            box-shadow: 0 0 12px rgba(57, 255, 20, 0.15);
+        }
+
+        /* Stats & Level Meters Panel */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .metric-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .metric-bar-bg {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 4px;
+            transition: width 0.1s ease;
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .metric-bar-fill.success {
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            box-shadow: 0 0 8px var(--success-glow);
+        }
+
+        /* Live Waveform Panel */
+        .waveform-card {
+            margin-top: 1.5rem;
+            padding: 1rem;
+        }
+
+        .waveform-wrapper {
+            position: relative;
+            width: 100%;
+            height: 90px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255,255,255,0.03);
+            overflow: hidden;
+        }
+
+        #waveform-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* App Footer */
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            letter-spacing: 1px;
+        }
+
+        /* SVG Keyframe Animations for Vibration */
+        @keyframes vibrate-low {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-0.5px, 0.2px); }
+            50% { transform: translate(0.5px, -0.2px); }
+            75% { transform: translate(-0.3px, -0.1px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        @keyframes vibrate-med {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(-1.5px, 0.5px); }
+            40% { transform: translate(1.5px, -0.5px); }
+            60% { transform: translate(-1px, -0.3px); }
+            80% { transform: translate(1px, 0.3px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        @keyframes vibrate-high {
+            0% { transform: translate(0, 0); }
+            15% { transform: translate(-3px, 1px); }
+            30% { transform: translate(3px, -1px); }
+            45% { transform: translate(-2px, -0.5px); }
+            60% { transform: translate(2px, 0.5px); }
+            75% { transform: translate(-1px, 0.2px); }
+            90% { transform: translate(1px, -0.2px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* Assigning animation helpers dynamically via JS */
+        .vibrate-l { animation: vibrate-low 0.08s infinite linear; }
+        .vibrate-m { animation: vibrate-med 0.06s infinite linear; }
+        .vibrate-h { animation: vibrate-high 0.04s infinite linear; }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .app-container {
+                padding: 1rem;
+            }
+            header {
+                margin-bottom: 1.5rem;
+            }
+            .note-letter {
+                font-size: 3.8rem;
+            }
+            #headstock-svg {
+                max-height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: center;
+            }
+            .controls-panel {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .stats-panel {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .string-buttons-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Splash Screen overlay -->
+    <div id="splash-screen">
+        <div class="splash-logo">
+            <div class="logo-ring"></div>
+            <div class="logo-center">A</div>
+        </div>
+        <h2 class="splash-title">Aether Tuner</h2>
+        <p class="splash-subtitle">PRO GRADE CHROMATIC GUITAR TUNER</p>
+        <button class="btn-enter" id="btn-enter">START TUNER</button>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="app-container" id="app-container">
+        
+        <header>
+            <div class="brand">
+                <div class="brand-icon"></div>
+                <h1>Aether Tuner</h1>
+            </div>
+            <div class="controls-panel">
+                <!-- Auto / Manual Toggle -->
+                <div class="toggle-container" id="mode-toggle-container">
+                    <div class="toggle-slider"></div>
+                    <button class="toggle-btn active" id="btn-mode-auto">AUTO</button>
+                    <button class="toggle-btn" id="btn-mode-manual">MANUAL</button>
+                </div>
+                <!-- Start/Stop Capture Button -->
+                <button class="btn-action" id="btn-mic-toggle">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="22"></line>
+                    </svg>
+                    <span id="mic-status-text">MIC ON</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            
+            <!-- Left Side: Analyser Dial and Waveform -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+                
+                <!-- Tuner Gauge Card -->
+                <div class="card tuner-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="card-title-icon"></span>
+                            Tuning Dial
+                        </div>
+                        <div id="tuner-status-badge" style="font-size: 0.7rem; font-family: var(--font-display); color: var(--text-muted);">
+                            WAITING FOR SIGNAL...
+                        </div>
+                    </div>
+                    
+                    <div class="gauge-wrapper">
+                        <!-- SVG Needle Dial -->
+                        <svg id="gauge-svg" viewBox="0 0 200 120">
+                            <defs>
+                                <!-- Neon Glow Filters -->
+                                <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <filter id="glow-green" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            
+                            <!-- Scale Gradients -->
+                            <!-- Ticks & scale generated programmatically in script -->
+                            <g id="gauge-scale"></g>
+                            
+                            <!-- Perfect Tune Center Guideline -->
+                            <line x1="100" y1="20" x2="100" y2="105" stroke="rgba(255,255,255,0.05)" stroke-width="2" stroke-dasharray="2,2"/>
+                            
+                            <!-- Gauge Needle -->
+                            <line id="gauge-needle" x1="100" y1="105" x2="100" y2="25" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" />
+                            
+                            <!-- Needle Pivot -->
+                            <circle cx="100" cy="105" r="7" fill="#1e293b" stroke="var(--primary)" stroke-width="2" />
+                            <circle cx="100" cy="105" r="2" fill="#fff" />
+                        </svg>
+                        
+                        <!-- Center floating information overlay -->
+                        <div class="tuner-center-info">
+                            <div class="note-display-wrapper">
+                                <span class="note-letter" id="ui-note">-</span>
+                                <span class="note-octave" id="ui-octave"></span>
+                            </div>
+                            <div class="frequency-display" id="ui-freq">0.00 Hz</div>
+                            <div class="deviation-cents" id="ui-cents">0.0¢</div>
+                        </div>
+                    </div>
+
+                    <!-- Visual tuning text guideline -->
+                    <div class="instruction-banner" id="ui-instruction">PLUCK A STRING</div>
+                </div>
+
+                <!-- Live Oscilloscope Waveform Card -->
+                <div class="card waveform-card">
+                    <div class="card-header" style="margin-bottom: 0.5rem;">
+                        <div class="card-title">
+                            <span class="card-title-icon"></span>
+                            Acoustic Signal Waveform
+                        </div>
+                    </div>
+                    <div class="waveform-wrapper">
+                        <canvas id="waveform-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Guitar Headstock Visualizer -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+                
+                <!-- Guitar Headstock Card -->
+                <div class="card guitar-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="card-title-icon" style="background: var(--secondary); box-shadow: 0 0 8px var(--secondary);"></span>
+                            Interactive Headstock
+                        </div>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">
+                            Click Peg to Play Pitch
+                        </div>
+                    </div>
+
+                    <div class="headstock-wrapper">
+                        <!-- Custom designed vector Headstock -->
+                        <svg id="headstock-svg" viewBox="0 0 300 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="wood-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#1e293b" />
+                                    <stop offset="100%" stop-color="#0f172a" />
+                                </linearGradient>
+                                <linearGradient id="metal-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#64748b" />
+                                    <stop offset="50%" stop-color="#94a3b8" />
+                                    <stop offset="100%" stop-color="#475569" />
+                                </linearGradient>
+                                <linearGradient id="nut-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#0f172a" />
+                                    <stop offset="50%" stop-color="#334155" />
+                                    <stop offset="100%" stop-color="#0f172a" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Neck Section -->
+                            <rect x="100" y="420" width="100" height="100" fill="#0f172a" stroke="rgba(255,255,255,0.03)" />
+                            
+                            <!-- Headstock Outer Body -->
+                            <path d="M 100,420 L 80,410 L 65,390 L 60,110 Q 60,80 90,70 L 150,55 L 210,70 Q 240,80 240,110 L 235,390 L 220,410 L 200,420 Z" 
+                                  fill="url(#wood-grad)" stroke="rgba(255,255,255,0.06)" stroke-width="3" />
+                            
+                            <!-- Headstock Center Inlay Line -->
+                            <path d="M 150,55 L 150,420" stroke="rgba(255,255,255,0.02)" stroke-width="4" />
+                            
+                            <!-- Nut (Fret 0) -->
+                            <rect x="92" y="415" width="116" height="10" rx="3" fill="url(#nut-grad)" stroke="rgba(255,255,255,0.05)" />
+
+                            <!-- Guitar Peg Groups (Left Side: E2, A2, D3) -->
+                            <!-- E2 Peg (Bottom Left) -->
+                            <g id="peg-0" class="peg-group" transform="translate(0,0)">
+                                <!-- Peg shaft -->
+                                <rect x="35" y="325" width="30" height="8" rx="2" fill="url(#metal-grad)" />
+                                <circle cx="35" cy="329" r="6" fill="#475569" />
+                                <!-- Knob -->
+                                <rect class="peg-knob" x="12" y="314" width="16" height="30" rx="4" fill="#475569" stroke="rgba(255,255,255,0.1)" />
+                                <!-- Post capstan -->
+                                <circle cx="75" cy="329" r="5" fill="url(#metal-grad)" />
+                                <text class="peg-label" x="48" y="310" text-anchor="middle">E2</text>
+                            </g>
+
+                            <!-- A2 Peg (Mid Left) -->
+                            <g id="peg-1" class="peg-group" transform="translate(0,0)">
+                                <rect x="35" y="225" width="30" height="8" rx="2" fill="url(#metal-grad)" />
+                                <circle cx="35" cy="229" r="6" fill="#475569" />
+                                <rect class="peg-knob" x="12" y="214" width="16" height="30" rx="4" fill="#475569" stroke="rgba(255,255,255,0.1)" />
+                                <circle cx="75" cy="229" r="5" fill="url(#metal-grad)" />
+                                <text class="peg-label" x="48" y="210" text-anchor="middle">A2</text>
+                            </g>
+
+                            <!-- D3 Peg (Top Left) -->
+                            <g id="peg-2" class="peg-group" transform="translate(0,0)">
+                                <rect x="35" y="125" width="30" height="8" rx="2" fill="url(#metal-grad)" />
+                                <circle cx="35" cy="129" r="6" fill="#475569" />
+                                <rect class="peg-knob" x="12" y="114" width="16" height="30" rx="4" fill="#475569" stroke="rgba(255,255,255,0.1)" />
+                                <circle cx="75" cy="129" r="5" fill="url(#metal-grad)" />
+                                <text class="peg-label" x="48" y="110" text-anchor="middle">D3</text>
+                            </g>
+
+                            <!-- Guitar Peg Groups (Right Side: E4, B3, G3 - Bottom to Top) -->
+                            <!-- E4 Peg (Bottom Right) -->
+                            <g id="peg-5" class="peg-group">
+                                <rect x="235" y="325" width="30" height="8" rx="2" fill="url(#metal-grad)" />
+                                <circle cx="265" cy="329" r="6" fill="#475569" />
+                                <rect class="peg-knob" x="272" y="314" width="16" height="30" rx="4" fill="#475569" stroke="rgba(255,255,255,0.1)" />
+                                <circle cx="225" cy="329" r="5" fill="url(#metal-grad)" />
+                                <text class="peg-label" x="252" y="310" text-anchor="middle">E4</text>
+                            </g>
+
+                            <!-- B3 Peg (Mid Right) -->
+                            <g id="peg-4" class="peg-group">
+                                <rect x="235" y="225" width="30" height="8" rx="2" fill="url(#metal-grad)" />
+                                <circle cx="265" cy="229" r="6" fill="#475569" />
+                                <rect class="peg-knob" x="272" y="214" width="16" height="30" rx="4" fill="#475569" stroke="rgba(255,255,255,0.1)" />
+                                <circle cx="225" cy="229" r="5" fill="url(#metal-grad)" />
+                                <text class="peg-label" x="252" y="210" text-anchor="middle">B3</text>
+                            </g>
+
+                            <!-- G3 Peg (Top Right) -->
+                            <g id="peg-3" class="peg-group">
+                                <rect x="235" y="125" width="30" height="8" rx="2" fill="url(#metal-grad)" />
+                                <circle cx="265" cy="129" r="6" fill="#475569" />
+                                <rect class="peg-knob" x="272" y="114" width="16" height="30" rx="4" fill="#475569" stroke="rgba(255,255,255,0.1)" />
+                                <circle cx="225" cy="129" r="5" fill="url(#metal-grad)" />
+                                <text class="peg-label" x="252" y="110" text-anchor="middle">G3</text>
+                            </g>
+
+                            <!-- Guitar Strings Rendering (drawn as group to apply vibrating filters in JS) -->
+                            <!-- Note: Strings run from Peg Post down to the Nut and then off-screen bottom -->
+                            <g id="strings-group">
+                                <!-- E2 String (thickest) -->
+                                <path id="string-line-0" class="guitar-string-line" d="M 75,329 L 105,420 L 105,520" stroke-width="3" />
+                                <!-- A2 String -->
+                                <path id="string-line-1" class="guitar-string-line" d="M 75,229 L 123,420 L 123,520" stroke-width="2.5" />
+                                <!-- D3 String -->
+                                <path id="string-line-2" class="guitar-string-line" d="M 75,129 L 141,420 L 141,520" stroke-width="2" />
+                                <!-- G3 String -->
+                                <path id="string-line-3" class="guitar-string-line" d="M 225,129 L 159,420 L 159,520" stroke-width="1.8" />
+                                <!-- B3 String -->
+                                <path id="string-line-4" class="guitar-string-line" d="M 225,229 L 177,420 L 177,520" stroke-width="1.5" />
+                                <!-- E4 String (thinnest) -->
+                                <path id="string-line-5" class="guitar-string-line" d="M 225,329 L 195,420 L 195,520" stroke-width="1.2" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Clickable string buttons for manual selection/playing reference -->
+                    <div class="string-buttons-grid">
+                        <button class="btn-string" id="btn-string-0" data-idx="0">E2<span>82.4Hz</span></button>
+                        <button class="btn-string" id="btn-string-1" data-idx="1">A2<span>110.0Hz</span></button>
+                        <button class="btn-string" id="btn-string-2" data-idx="2">D3<span>146.8Hz</span></button>
+                        <button class="btn-string" id="btn-string-3" data-idx="3">G3<span>196.0Hz</span></button>
+                        <button class="btn-string" id="btn-string-4" data-idx="4">B3<span>246.9Hz</span></button>
+                        <button class="btn-string" id="btn-string-5" data-idx="5">E4<span>329.6Hz</span></button>
+                    </div>
+                </div>
+
+                <!-- Metrics & Signal Stats Panel -->
+                <div class="card stats-panel">
+                    <div class="metric-group">
+                        <div class="metric-label">
+                            <span>Signal Level</span>
+                            <span id="txt-val-volume">0%</span>
+                        </div>
+                        <div class="metric-bar-bg">
+                            <div class="metric-bar-fill" id="bar-volume"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-group">
+                        <div class="metric-label">
+                            <span>Pitch Lock</span>
+                            <span id="txt-val-confidence">0%</span>
+                        </div>
+                        <div class="metric-bar-bg">
+                            <div class="metric-bar-fill" id="bar-confidence"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            Aether Tuner Engine v1.0.0 &copy; 2026. Made with Vanilla JavaScript.
+        </footer>
+    </div>
+
+    <!-- JavaScript Application Engine -->
+    <script>
+        // --- 1. CONFIGURATION & STATE SYSTEM ---
+        
+        // Frequencies of standard guitar strings
+        const PRESET_STRINGS = [
+            { idx: 0, note: "E", octave: 2, freq: 82.41, label: "E2" },
+            { idx: 1, note: "A", octave: 2, freq: 110.00, label: "A2" },
+            { idx: 2, note: "D", octave: 3, freq: 146.83, label: "D3" },
+            { idx: 3, note: "G", octave: 3, freq: 196.00, label: "G3" },
+            { idx: 4, note: "B", octave: 3, freq: 246.94, label: "B3" },
+            { idx: 5, note: "E", octave: 4, freq: 329.63, label: "E4" }
+        ];
+
+        // Chromatic notes table mapping
+        const CHROMATIC_NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+        const appState = {
+            isRunning: false,
+            mode: 'auto', // 'auto' or 'manual'
+            selectedStringIdx: 0, // currently active target string E2..E4
+            currentFrequency: 0,
+            targetFrequency: 82.41,
+            centsDeviation: 0,
+            confidence: 0,
+            volume: 0,
+            lastDetectedTime: 0,
+            isTuned: false
+        };
+
+        // Audio API references
+        let audioContext = null;
+        let microphoneStream = null;
+        let analyserNode = null;
+        let audioSource = null;
+        let animationFrameId = null;
+        let sampleBuffer = null;
+
+        // Needle smoothing variables (LERP)
+        let currentNeedleAngle = 0;
+        let targetNeedleAngle = 0;
+        const NEEDLE_LERP_FACTOR = 0.12; // lower = smoother, higher = faster response
+
+        // DOM elements cache
+        const dom = {
+            splash: document.getElementById('splash-screen'),
+            btnEnter: document.getElementById('btn-enter'),
+            appContainer: document.getElementById('app-container'),
+            btnModeAuto: document.getElementById('btn-mode-auto'),
+            btnModeManual: document.getElementById('btn-mode-manual'),
+            modeToggleContainer: document.getElementById('mode-toggle-container'),
+            btnMicToggle: document.getElementById('btn-mic-toggle'),
+            micStatusText: document.getElementById('mic-status-text'),
+            tunerStatusBadge: document.getElementById('tuner-status-badge'),
+            
+            uiNote: document.getElementById('ui-note'),
+            uiOctave: document.getElementById('ui-octave'),
+            uiFreq: document.getElementById('ui-freq'),
+            uiCents: document.getElementById('ui-cents'),
+            uiInstruction: document.getElementById('ui-instruction'),
+            
+            gaugeNeedle: document.getElementById('gauge-needle'),
+            gaugeScale: document.getElementById('gauge-scale'),
+            
+            waveformCanvas: document.getElementById('waveform-canvas'),
+            barVolume: document.getElementById('bar-volume'),
+            barConfidence: document.getElementById('bar-confidence'),
+            txtValVolume: document.getElementById('txt-val-volume'),
+            txtValConfidence: document.getElementById('txt-val-confidence'),
+            
+            stringsGroup: document.getElementById('strings-group'),
+            stringLines: Array.from({length: 6}, (_, i) => document.getElementById(`string-line-${i}`)),
+            pegGroups: Array.from({length: 6}, (_, i) => document.getElementById(`peg-${i}`)),
+            stringButtons: Array.from({length: 6}, (_, i) => document.getElementById(`btn-string-${i}`))
+        };
+
+        // --- 2. GAUGE GENERATOR ---
+        
+        // Dynamically build scale markings inside the Gauge SVG
+        function initTunerGauge() {
+            let scaleHtml = '';
+            
+            // Loop from -50 cents to +50 cents, drawing ticks every 5 cents
+            for (let cents = -50; cents <= 50; cents += 5) {
+                // Map cents to angle (-60 deg at -50c, to +60 deg at +50c)
+                const angleDeg = cents * 1.2; 
+                const angleRad = (angleDeg - 90) * Math.PI / 180;
+                
+                // Radius lines parameters
+                const innerRadius = (cents % 10 === 0) ? 80 : 85; // long/short ticks
+                const outerRadius = 90;
+                
+                const x1 = 100 + innerRadius * Math.cos(angleRad);
+                const y1 = 105 + innerRadius * Math.sin(angleRad);
+                
+                const x2 = 100 + outerRadius * Math.cos(angleRad);
+                const y2 = 105 + outerRadius * Math.sin(angleRad);
+                
+                // Color coding for scale ticks
+                let strokeColor = 'rgba(255,255,255,0.2)';
+                if (Math.abs(cents) <= 2) {
+                    strokeColor = 'var(--success)';
+                } else if (Math.abs(cents) <= 15) {
+                    strokeColor = 'rgba(0, 242, 254, 0.4)';
+                } else if (cents < -15) {
+                    strokeColor = 'rgba(255, 0, 85, 0.3)';
+                } else {
+                    strokeColor = 'rgba(255, 183, 0, 0.4)';
+                }
+                
+                const strokeWidth = (cents === 0) ? 2.5 : (cents % 10 === 0 ? 1.5 : 1);
+                
+                scaleHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round" />`;
+                
+                // Add labels for key tick marks
+                if (cents % 25 === 0) {
+                    const textRadius = 70;
+                    const tx = 100 + textRadius * Math.cos(angleRad);
+                    const ty = 105 + textRadius * Math.sin(angleRad) + 3; // offset compensation
+                    let labelText = cents > 0 ? `+${cents}` : cents;
+                    if (cents === 0) labelText = '0';
+                    
+                    scaleHtml += `<text x="${tx}" y="${ty}" font-family="var(--font-display)" font-size="6" fill="var(--text-muted)" text-anchor="middle">${labelText}</text>`;
+                }
+            }
+            
+            dom.gaugeScale.innerHTML = scaleHtml;
+        }
+
+        // --- 3. AUDIO MANAGEMENT PIPELINE ---
+
+        // Initialize Web Audio API nodes
+        async function setupAudio() {
+            try {
+                // Initialize standard context or legacy webkit context
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContextClass();
+                
+                // Request raw microphone access (prevent browser pre-processing artifacts)
+                microphoneStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    }
+                });
+
+                // Link microphone to audio pipeline nodes
+                audioSource = audioContext.createMediaStreamSource(microphoneStream);
+                
+                // Analyser size: 2048 samples provides ideal trade-off between time latency and frequency resolution
+                analyserNode = audioContext.createAnalyser();
+                analyserNode.fftSize = 2048; 
+                analyserNode.smoothingTimeConstant = 0.2; // slight averaging for frequency graphs
+                
+                audioSource.connect(analyserNode);
+                
+                // Allocate buffer size for time domain evaluations
+                sampleBuffer = new Float32Array(analyserNode.fftSize);
+                
+                return true;
+            } catch (err) {
+                console.error("Accessing microphone failed: ", err);
+                alert("Microphone permission is required for the tuner to function. Please enable microphone access and refresh.");
+                return false;
+            }
+        }
+
+        // Play brief synthesized pluck sound corresponding to standard string tones
+        function playReferencePluck(freq) {
+            if (!audioContext) return;
+            
+            // Resume context if browser suspended it
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            // Synthesizer voice: fundamental + 1 harmonic layer
+            const oscFundamental = audioContext.createOscillator();
+            const oscHarmonic = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            const filterNode = audioContext.createBiquadFilter();
+
+            // Softer triangle wave for a nylon-string aesthetic
+            oscFundamental.type = 'triangle';
+            oscFundamental.frequency.setValueAtTime(freq, audioContext.currentTime);
+
+            // Sine wave at double frequency (first overtone) to add richness
+            oscHarmonic.type = 'sine';
+            oscHarmonic.frequency.setValueAtTime(freq * 2, audioContext.currentTime);
+
+            // Filter out extreme high harmonic noise
+            filterNode.type = 'lowpass';
+            filterNode.frequency.setValueAtTime(800, audioContext.currentTime);
+            filterNode.Q.setValueAtTime(1, audioContext.currentTime);
+
+            // Envelope: Rapid pluck attack, exponential smooth decay
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.45, audioContext.currentTime + 0.015);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.8);
+
+            // Connect synthesizer nodes
+            oscFundamental.connect(gainNode);
+            oscHarmonic.connect(gainNode);
+            gainNode.connect(filterNode);
+            filterNode.connect(audioContext.destination);
+
+            oscFundamental.start();
+            oscHarmonic.start();
+            
+            // Auto terminate nodes after decay finishes to prevent memory leakage
+            oscFundamental.stop(audioContext.currentTime + 1.9);
+            oscHarmonic.stop(audioContext.currentTime + 1.2);
+        }
+
+        // --- 4. ADVANCED PITCH DETECTION ENGINE ---
+
+        // Autocorrelation algorithm with sub-sample parabolic interpolation
+        function detectPitchAutocorrelation(timeData, sampleRate) {
+            const bufferSize = timeData.length;
+            
+            // 1. Calculate Signal Energy (Root Mean Square)
+            let sumOfSquares = 0;
+            for (let i = 0; i < bufferSize; i++) {
+                sumOfSquares += timeData[i] * timeData[i];
+            }
+            const rms = Math.sqrt(sumOfSquares / bufferSize);
+            
+            // Return silent detection if volume is below noise threshold floor
+            if (rms < 0.006) {
+                return { frequency: -1, confidence: 0, rms };
+            }
+            
+            // 2. Set search bounds based on guitar frequencies [50Hz, 1000Hz]
+            // lag = sampleRate / frequency
+            const maxLag = Math.min(Math.floor(sampleRate / 50), bufferSize - 2);
+            const minLag = Math.floor(sampleRate / 1000);
+            
+            const r = new Float32Array(maxLag + 2);
+            
+            // 3. Compute correlation sum: R(lag) = Sum( x[t] * x[t + lag] )
+            for (let lag = 0; lag <= maxLag; lag++) {
+                let sum = 0;
+                const limit = bufferSize - lag;
+                for (let t = 0; t < limit; t++) {
+                    sum += timeData[t] * timeData[t + lag];
+                }
+                r[lag] = sum;
+            }
+            
+            // 4. Locate zero-crossing or local minimum to skip dominant lag=0 peak
+            let scanStart = 0;
+            for (let i = 1; i <= maxLag; i++) {
+                if (r[i] < r[i - 1] && r[i] < r[i + 1]) {
+                    scanStart = i;
+                    break;
+                }
+            }
+            if (scanStart === 0) {
+                scanStart = Math.max(minLag, 15);
+            }
+            
+            // 5. Detect absolute peak within allowed search interval
+            let bestLag = -1;
+            let maxVal = -1;
+            
+            for (let i = Math.max(scanStart, minLag); i <= maxLag; i++) {
+                if (r[i] > r[i - 1] && r[i] > r[i + 1]) { // Local maximum verification
+                    if (r[i] > maxVal && r[i] > r[0] * 0.35) { // Match criteria threshold
+                        maxVal = r[i];
+                        bestLag = i;
+                    }
+                }
+            }
+            
+            // 6. Sub-sample refinement using Parabolic Interpolation
+            if (bestLag !== -1) {
+                const alpha = r[bestLag - 1];
+                const beta = r[bestLag];
+                const gamma = r[bestLag + 1];
+                
+                const denom = alpha - 2 * beta + gamma;
+                let offset = 0;
+                if (Math.abs(denom) > 1e-5) {
+                    offset = 0.5 * (alpha - gamma) / denom;
+                }
+                
+                const preciseLag = bestLag + offset;
+                const frequency = sampleRate / preciseLag;
+                const confidence = maxVal / r[0]; // normalized correlation coefficient
+                
+                return { frequency, confidence, rms };
+            }
+            
+            return { frequency: -1, confidence: 0, rms };
+        }
+
+        // --- 5. VISUAL RENDERING LOOPS (60 FPS) ---
+
+        // Draw live signal oscilloscope waveform on Canvas
+        function drawOscilloscope(canvas, analyser, active, tuned) {
+            const ctx = canvas.getContext('2d');
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+            
+            // Sync canvas resolution to layout sizes
+            if (canvas.width !== width || canvas.height !== height) {
+                canvas.width = width;
+                canvas.height = height;
+            }
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw futuristic digital grid lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+            ctx.lineWidth = 1;
+            // X-Grid
+            for (let x = 30; x < width; x += 30) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            // Y-Grid
+            for (let y = 15; y < height; y += 15) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // Draw center reference line
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+
+            if (!active || !analyserNode) return;
+
+            // Fetch time domain buffer values
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Float32Array(bufferLength);
+            analyser.getFloatTimeDomainData(dataArray);
+
+            // Construct glowing glow effect on signal path
+            ctx.beginPath();
+            ctx.lineWidth = 2.5;
+            
+            if (tuned) {
+                ctx.strokeStyle = '#39ff14';
+                ctx.shadowColor = 'rgba(57, 255, 20, 0.5)';
+                ctx.shadowBlur = 6;
+            } else {
+                ctx.strokeStyle = '#00f2fe';
+                ctx.shadowColor = 'rgba(0, 242, 254, 0.4)';
+                ctx.shadowBlur = 5;
+            }
+
+            const sliceWidth = width / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i]; // range [-1.0, 1.0]
+                const y = (v * (height * 0.85) / 2) + (height / 2);
+
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+                x += sliceWidth;
+            }
+
+            ctx.stroke();
+            ctx.shadowBlur = 0; // reset shadow parameter
+        }
+
+        // Core processing loop running on requestAnimationFrame
+        function audioProcessingLoop() {
+            if (!appState.isRunning || !analyserNode) return;
+            
+            // Get microphone time domain buffer
+            analyserNode.getFloatTimeDomainData(sampleBuffer);
+            
+            // Run Pitch detection
+            const detectResult = detectPitchAutocorrelation(sampleBuffer, audioContext.sampleRate);
+            
+            // Process detection
+            if (detectResult.frequency !== -1 && detectResult.confidence > 0.42) {
+                appState.currentFrequency = detectResult.frequency;
+                appState.confidence = detectResult.confidence;
+                appState.volume = detectResult.rms;
+                appState.lastDetectedTime = performance.now();
+                
+                // Convert frequency to chromatic note mapping
+                const midiNote = Math.round(12 * Math.log2(appState.currentFrequency / 440) + 69);
+                const noteName = CHROMATIC_NOTES[midiNote % 12];
+                const octave = Math.floor(midiNote / 12) - 1;
+                
+                // Identify target string
+                if (appState.mode === 'auto') {
+                    // Auto-mode: select standard guitar string with nearest target frequency
+                    let nearestIdx = 0;
+                    let minDiff = Infinity;
+                    
+                    PRESET_STRINGS.forEach(str => {
+                        const diff = Math.abs(1200 * Math.log2(appState.currentFrequency / str.freq));
+                        if (diff < minDiff) {
+                            minDiff = diff;
+                            nearestIdx = str.idx;
+                        }
+                    });
+                    
+                    if (nearestIdx !== appState.selectedStringIdx) {
+                        selectTargetString(nearestIdx, false); // select without playing audio
+                    }
+                }
+                
+                // Calculate cents deviation relative to selected target string
+                const targetStr = PRESET_STRINGS[appState.selectedStringIdx];
+                appState.centsDeviation = 1200 * Math.log2(appState.currentFrequency / targetStr.freq);
+                
+                // Lock limits inside gauge bounds [-50, +50]
+                appState.centsDeviation = Math.max(-50, Math.min(50, appState.centsDeviation));
+                
+                // Standard tuning bounds (within 2 cents is tuned)
+                appState.isTuned = Math.abs(appState.centsDeviation) <= 2;
+                
+                // Update text overlays
+                dom.uiNote.innerText = noteName;
+                dom.uiOctave.innerText = octave;
+                dom.uiFreq.innerText = `${appState.currentFrequency.toFixed(1)} Hz`;
+                
+                // String vibration animation strength maps to signal power
+                applyStringVibration(appState.selectedStringIdx, appState.volume);
+                
+                // Visual layout updates based on tuning accuracy
+                updateTuningMetricsUI();
+                
+            } else {
+                // Fade out/decay detection values if signal stops
+                const silenceDuration = performance.now() - appState.lastDetectedTime;
+                
+                if (silenceDuration > 800) { // Keep displaying last pitch briefly, then clear
+                    appState.isTuned = false;
+                    applyStringVibration(appState.selectedStringIdx, 0); // Stop vibration
+                    
+                    dom.uiNote.innerText = "-";
+                    dom.uiOctave.innerText = "";
+                    dom.uiFreq.innerText = "0.0 Hz";
+                    dom.uiCents.innerText = "0.0¢";
+                    dom.uiCents.className = "deviation-cents";
+                    dom.uiInstruction.innerText = "PLUCK A STRING";
+                    dom.uiInstruction.style.color = "var(--text-muted)";
+                    dom.tunerStatusBadge.innerText = "WAITING FOR SIGNAL...";
+                    dom.tunerStatusBadge.style.color = "var(--text-muted)";
+                    
+                    targetNeedleAngle = 0;
+                    appState.confidence = 0;
+                    appState.volume = Math.max(0, appState.volume - 0.05); // decay volume visually
+                }
+            }
+
+            // Sync Needle gauge angle
+            updateGaugeNeedle();
+
+            // Update status bars
+            updateStatsBars();
+
+            // Draw oscilloscope
+            drawOscilloscope(dom.waveformCanvas, analyserNode, appState.isRunning, appState.isTuned);
+
+            // Repeat animation request
+            animationFrameId = requestAnimationFrame(audioProcessingLoop);
+        }
+
+        // Smoothly slide needle via LERP
+        function updateGaugeNeedle() {
+            currentNeedleAngle += (targetNeedleAngle - currentNeedleAngle) * NEEDLE_LERP_FACTOR;
+            
+            // Set rotation transformation about center point (100, 105)
+            dom.gaugeNeedle.setAttribute('transform', `rotate(${currentNeedleAngle}, 100, 105)`);
+            
+            // Colors update of needle itself
+            if (appState.isTuned) {
+                dom.gaugeNeedle.setAttribute('stroke', 'var(--success)');
+                dom.gaugeNeedle.setAttribute('filter', 'url(#glow-green)');
+            } else {
+                dom.gaugeNeedle.setAttribute('stroke', 'var(--primary)');
+                dom.gaugeNeedle.setAttribute('filter', 'url(#glow-cyan)');
+            }
+        }
+
+        // Apply visual updates to cents indicator, instructions and statuses
+        function updateTuningMetricsUI() {
+            const dev = appState.centsDeviation;
+            dom.uiCents.innerText = `${dev > 0 ? '+' : ''}${dev.toFixed(0)}¢`;
+            
+            targetNeedleAngle = dev * 1.2; // mapping cents scale onto needle degrees [-60, +60]
+
+            if (appState.isTuned) {
+                dom.uiCents.className = "deviation-cents in-tune";
+                dom.uiInstruction.innerText = "PERFECTLY TUNED ✓";
+                dom.uiInstruction.style.color = "var(--success)";
+                
+                dom.tunerStatusBadge.innerText = "TUNED";
+                dom.tunerStatusBadge.style.color = "var(--success)";
+                
+                // Trigger visual feedback classes
+                dom.stringLines[appState.selectedStringIdx].classList.add('tuned');
+                dom.stringButtons[appState.selectedStringIdx].classList.add('tuned');
+            } else {
+                dom.stringLines[appState.selectedStringIdx].classList.remove('tuned');
+                dom.stringButtons[appState.selectedStringIdx].classList.remove('tuned');
+                
+                if (dev < -2) {
+                    dom.uiCents.className = "deviation-cents flat";
+                    dom.uiInstruction.innerText = "TUNE UP ↑";
+                    dom.uiInstruction.style.color = "var(--primary)";
+                    
+                    dom.tunerStatusBadge.innerText = "FLAT";
+                    dom.tunerStatusBadge.style.color = "var(--primary)";
+                } else {
+                    dom.uiCents.className = "deviation-cents sharp";
+                    dom.uiInstruction.innerText = "TUNE DOWN ↓";
+                    dom.uiInstruction.style.color = "var(--warning)";
+                    
+                    dom.tunerStatusBadge.innerText = "SHARP";
+                    dom.tunerStatusBadge.style.color = "var(--warning)";
+                }
+            }
+        }
+
+        // Update levels and metrics panels
+        function updateStatsBars() {
+            // Signal volume scaling
+            const volPct = Math.min(100, Math.round(appState.volume * 400));
+            dom.barVolume.style.width = `${volPct}%`;
+            dom.txtValVolume.innerText = `${volPct}%`;
+            
+            if (volPct > 85) {
+                dom.barVolume.style.background = 'var(--danger)'; // Clip warning
+            } else {
+                dom.barVolume.style.background = 'linear-gradient(90deg, var(--secondary), var(--primary))';
+            }
+
+            // Lock confidence progress display
+            const confPct = Math.min(100, Math.round(appState.confidence * 100));
+            dom.barConfidence.style.width = `${confPct}%`;
+            dom.txtValConfidence.innerText = `${confPct}%`;
+            
+            if (appState.isTuned && confPct > 0) {
+                dom.barConfidence.className = "metric-bar-fill success";
+            } else {
+                dom.barConfidence.className = "metric-bar-fill";
+            }
+        }
+
+        // Apply vibration classes to SVG string lines based on signal amplitude
+        function applyStringVibration(stringIdx, amplitude) {
+            // Clear other strings first
+            dom.stringLines.forEach((line, idx) => {
+                if (idx !== stringIdx) {
+                    line.setAttribute('class', 'guitar-string-line');
+                }
+            });
+
+            const activeLine = dom.stringLines[stringIdx];
+            if (!activeLine) return;
+
+            // Determine vibration class based on signal level
+            if (amplitude > 0.12) {
+                activeLine.setAttribute('class', 'guitar-string-line active vibrate-h');
+            } else if (amplitude > 0.05) {
+                activeLine.setAttribute('class', 'guitar-string-line active vibrate-m');
+            } else if (amplitude > 0.008) {
+                activeLine.setAttribute('class', 'guitar-string-line active vibrate-l');
+            } else {
+                // Active but not vibrating
+                activeLine.setAttribute('class', 'guitar-string-line active');
+            }
+        }
+
+        // --- 6. USER INTERACTION & SELECTION LOGIC ---
+
+        // Set new tuning target string
+        function selectTargetString(idx, playSound = true) {
+            // Bounds check
+            if (idx < 0 || idx >= 6) return;
+            
+            appState.selectedStringIdx = idx;
+            appState.targetFrequency = PRESET_STRINGS[idx].freq;
+
+            // UI updates
+            dom.stringButtons.forEach((btn, i) => {
+                if (i === idx) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active', 'tuned');
+                }
+            });
+
+            dom.pegGroups.forEach((peg, i) => {
+                if (i === idx) {
+                    peg.classList.add('active');
+                } else {
+                    peg.classList.remove('active');
+                }
+            });
+
+            dom.stringLines.forEach((line, i) => {
+                if (i === idx) {
+                    line.classList.add('active');
+                } else {
+                    line.classList.remove('active', 'tuned');
+                }
+            });
+
+            // Play reference tone
+            if (playSound) {
+                playReferencePluck(appState.targetFrequency);
+                
+                // Temporarily flash string vibration when pluck is played
+                applyStringVibration(idx, 0.15);
+                setTimeout(() => {
+                    if (appState.volume < 0.005) {
+                        applyStringVibration(idx, 0);
+                    }
+                }, 800);
+            }
+        }
+
+        // Toggle tuner microphone capture states
+        async function toggleMicrophone(forceState = null) {
+            const nextState = (forceState !== null) ? forceState : !appState.isRunning;
+
+            if (nextState) {
+                // Initialize audio nodes on first run
+                if (!audioContext) {
+                    const success = await setupAudio();
+                    if (!success) return;
+                }
+
+                // Resume context if suspended
+                if (audioContext.state === 'suspended') {
+                    await audioContext.resume();
+                }
+
+                appState.isRunning = true;
+                dom.btnMicToggle.classList.add('active-mic');
+                dom.micStatusText.innerText = "MIC ON";
+                
+                // Clear state
+                appState.lastDetectedTime = performance.now();
+                
+                // Trigger processing loop
+                audioProcessingLoop();
+
+            } else {
+                // Stop running loop
+                appState.isRunning = false;
+                if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                }
+
+                dom.btnMicToggle.classList.remove('active-mic');
+                dom.micStatusText.innerText = "MIC OFF";
+                dom.tunerStatusBadge.innerText = "TUNER STANDBY";
+                dom.tunerStatusBadge.style.color = "var(--text-muted)";
+                
+                // Reset visual needle and graphs
+                targetNeedleAngle = 0;
+                appState.volume = 0;
+                appState.confidence = 0;
+                
+                // Stop all vibrations
+                dom.stringLines.forEach(line => line.setAttribute('class', 'guitar-string-line'));
+                
+                // Draw empty grid
+                drawOscilloscope(dom.waveformCanvas, null, false, false);
+            }
+        }
+
+        // Set system modes: Auto vs Manual note tracking
+        function setTuningMode(mode) {
+            appState.mode = mode;
+            if (mode === 'auto') {
+                dom.btnModeAuto.classList.add('active');
+                dom.btnModeManual.classList.remove('active');
+                dom.modeToggleContainer.classList.remove('manual-active');
+            } else {
+                dom.btnModeAuto.classList.remove('active');
+                dom.btnModeManual.classList.add('active');
+                dom.modeToggleContainer.classList.add('manual-active');
+            }
+        }
+
+        // --- 7. BIND USER INTERFACES ---
+        
+        function registerEventListeners() {
+            
+            // Enter Tuner button inside splashscreen
+            dom.btnEnter.addEventListener('click', async () => {
+                // Start Audio Context & Stream
+                const initialized = await setupAudio();
+                
+                // Fade splashscreen out
+                dom.splash.classList.add('fade-out');
+                dom.appContainer.classList.add('visible');
+                
+                if (initialized) {
+                    toggleMicrophone(true);
+                }
+            });
+
+            // Auto/Manual Mode Toggles
+            dom.btnModeAuto.addEventListener('click', () => setTuningMode('auto'));
+            dom.btnModeManual.addEventListener('click', () => setTuningMode('manual'));
+
+            // Mic On/Off toggler button
+            dom.btnMicToggle.addEventListener('click', () => toggleMicrophone());
+
+            // Click string quick-select buttons
+            dom.stringButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.getAttribute('data-idx'));
+                    setTuningMode('manual');
+                    selectTargetString(idx, true);
+                });
+            });
+
+            // Click Peg SVG groups
+            dom.pegGroups.forEach((peg, idx) => {
+                peg.addEventListener('click', () => {
+                    setTuningMode('manual');
+                    selectTargetString(idx, true);
+                });
+            });
+        }
+
+        // Initializer
+        window.addEventListener('DOMContentLoaded', () => {
+            // Generate Gauge Tick marks
+            initTunerGauge();
+            
+            // Setup clicks & handles
+            registerEventListeners();
+            
+            // Make first string E2 active by default
+            selectTargetString(0, false);
+        });
+
+    </script>
+</body>
+</html>
