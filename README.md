@@ -10,3 +10,7 @@ A simple guitar tuner built with HTML, CSS, and JavaScript.
 
 ---
 Updated to learn GitHub Pull Requests.
+
+## Pull Shark Progress
+
+Second update via Pull Request.
